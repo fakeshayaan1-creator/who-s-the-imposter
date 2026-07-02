@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Who Is Imposter</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0D0B0F;
+    --bg-2: #15121B;
+    --fg: #F3ECE2;
+    --muted: #8C8497;
+    --accent: #D4AF37; /* Antique Gold */
+    --accent-dark: #AA8C2C;
+    --accent-light: #F7E8C1;
+    --accent-2: #9B1C31; /* Deep Crimson */
+    --accent-2-dark: #6B0F1A;
+    --card: rgba(30, 26, 38, 0.65);
+    --card-solid: #1E1A26;
+    --border: rgba(212, 175, 55, 0.25);
+    --border-hover: rgba(212, 175, 55, 0.5);
+    --shadow: rgba(0, 0, 0, 0.6);
+  }
+  * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; overscroll-behavior: none; }
+  body {
+    font-family: 'Space Grotesk', sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+  .font-display { font-family: 'Anton', sans-serif; letter-spacing: 0.02em; }
+  .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+  /* PREMIUM ATMOSPHERE & TEXTURE */
+  .bg-atmosphere {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 20% 0%, rgba(155, 28, 49, 0.15), transparent),
+      radial-gradient(ellipse 60% 50% at 80% 100%, rgba(212, 175, 55, 0.08), transparent),
+      linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+  }
+  .grain {
+    position: fixed; inset: 0; pointer-events: none; z-index: 1;
+    opacity: 0.06; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+  }
+  .particle {
+    position: absolute; width: 4px; height: 4px;
+    background: rgba(212, 175, 55, 0.4);
+    border-radius: 50%; pointer-events: none;
+    box-shadow: 0 0 8px rgba(212, 175, 55, 0.4);
+  }
+
+  /* CARD 3D */
+  .card-scene {
+    perspective: 1500px;
+    width: 100%; max-width: 300px;
+    aspect-ratio: 3 / 4.2;
+    margin: 0 auto;
+  }
+  .card-3d {
+    width: 100%; height: 100%; position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    touch-action: none;
+    will-change: transform;
+  }
+  .card-3d.flipped { transform: rotateY(180deg); }
+  .card-face {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    border-radius: 1.25rem;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    box-shadow: 0 10px 40px var(--shadow), 0 2px 8px rgba(0,0,0,0.4);
+  }
+  .face-back { transform: rotateY(0deg); }
+  .face-front { transform: rotateY(180deg); }
+
+  /* PREMIUM CARD BACK */
+  .card-back-design {
+    background: radial-gradient(circle at 50% 30%, #3A1B2E, #15080C);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+  }
+  .card-back-design::before {
+    content: ''; position: absolute; inset: 0;
+    background-image: 
+      linear-gradient(45deg, transparent 48%, rgba(212, 175, 55, 0.08) 49%, rgba(212, 175, 55, 0.08) 51%, transparent 52%),
+      linear-gradient(-45deg, transparent 48%, rgba(212, 175, 55, 0.08) 49%, rgba(212, 175, 55, 0.08) 51%, transparent 52%);
+    background-size: 20px 20px;
+    opacity: 0.6;
+  }
+  .card-back-design::after {
+    content: ''; position: absolute; inset: 16px;
+    border: 1px solid rgba(212, 175, 55, 0.25);
+    border-radius: 1rem; pointer-events: none;
+  }
+  .card-back-emblem {
+    position: relative; z-index: 2;
+    display: flex; flex-direction: column;
+    align-items: center; gap: 0.5rem;
+  }
+
+  /* CARD FRONT - NORMAL */
+  .card-front-normal {
+    background: radial-gradient(circle at 50% 0%, #1E1A26, #15121B);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+  }
+  .card-front-normal::before {
+    content: ''; position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.1), transparent 60%),
+      radial-gradient(circle at 50% 100%, rgba(155, 28, 49, 0.08), transparent 60%);
+  }
+  .card-front-normal::after {
+    content: ''; position: absolute; inset: 14px;
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    border-radius: 1rem; pointer-events: none;
+  }
+
+  /* CARD FRONT - IMPOSTER */
+  .card-front-imposter {
+    background: radial-gradient(circle at 50% 30%, #9B1C31, #2A0A12);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+  }
+  .card-front-imposter::before {
+    content: ''; position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.1), transparent 50%),
+      radial-gradient(circle at 70% 75%, rgba(0, 0, 0, 0.4), transparent 50%);
+  }
+  .card-front-imposter::after {
+    content: ''; position: absolute; inset: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 1rem; pointer-events: none;
+  }
+
+  /* BUTTONS */
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent-light), var(--accent), var(--accent-dark));
+    color: #1A1419; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    transition: all 0.2s;
+    box-shadow: 0 4px 20px rgba(212, 175, 55, 0.3), inset 0 1px 0 rgba(255,255,255,0.3);
+    border: none; cursor: pointer;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(212, 175, 55, 0.45), inset 0 1px 0 rgba(255,255,255,0.4);
+  }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-primary:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+
+  .btn-ghost {
+    background: rgba(255,255,255,0.03);
+    color: var(--accent);
+    border: 1px solid var(--border);
+    transition: all 0.2s; cursor: pointer;
+    backdrop-filter: blur(10px);
+  }
+  .btn-ghost:hover { border-color: var(--accent); background: rgba(212, 175, 55, 0.05); }
+
+  /* CHIPS */
+  .chip {
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
+    color: var(--muted);
+    border-radius: 9999px; cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.875rem; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    user-select: none;
+    backdrop-filter: blur(10px);
+  }
+  .chip:hover { border-color: var(--border-hover); color: var(--fg); }
+  .chip.active {
+    background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+    color: #1A1419; border-color: var(--accent);
+    box-shadow: 0 4px 16px rgba(212, 175, 55, 0.25);
+  }
+
+  /* TOGGLE */
+  .toggle {
+    width: 52px; height: 28px;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid var(--border);
+    border-radius: 9999px; position: relative;
+    cursor: pointer; transition: all 0.3s; flex-shrink: 0;
+  }
+  .toggle::after {
+    content: ''; position: absolute;
+    width: 20px; height: 20px;
+    background: var(--muted); border-radius: 50%;
+    top: 3px; left: 3px; transition: all 0.3s;
+  }
+  .toggle.on {
+    background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+    border-color: var(--accent);
+  }
+  .toggle.on::after { background: #1A1419; left: 27px; }
+
+  /* ANIMATIONS */
+  .screen-enter { animation: screenEnter 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+  @keyframes screenEnter {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 4px 20px rgba(212, 175, 55, 0.2), 0 0 0 0 rgba(212, 175, 55, 0.1); }
+    50% { box-shadow: 0 4px 20px rgba(212, 175, 55, 0.4), 0 0 0 10px rgba(212, 175, 55, 0); }
+  }
+  .pulse-glow { animation: pulse-glow 2.5s ease-in-out infinite; }
+
+  @keyframes breathe {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+  .breathe { animation: breathe 2s ease-in-out infinite; }
+
+  /* INPUT */
+  .input {
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border);
+    color: var(--fg);
+    padding: 0.75rem 1rem;
+    border-radius: 0.75rem;
+    transition: all 0.2s;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.95rem; width: 100%;
+    backdrop-filter: blur(10px);
+  }
+  .input:focus {
+    outline: none; border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+  }
+  .input::placeholder { color: var(--muted); }
+
+  /* STEPPER */
+  .stepper-btn {
+    width: 40px; height: 40px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border);
+    color: var(--fg); border-radius: 0.5rem;
+    cursor: pointer; transition: all 0.2s;
+    font-size: 1.25rem; font-weight: 600;
+  }
+  .stepper-btn:hover:not(:disabled) {
+    border-color: var(--accent); color: var(--accent);
+    background: rgba(212, 175, 55, 0.1);
+  }
+  .stepper-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  /* PLAYER ROW */
+  .player-row {
+    display: flex; align-items: center; gap: 0.75rem;
+    padding: 0.65rem 0.85rem;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    transition: all 0.2s;
+    backdrop-filter: blur(10px);
+  }
+  .player-row:hover { border-color: var(--border-hover); background: rgba(212, 175, 55, 0.05); }
+  .player-avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent-2), var(--accent-2-dark));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; color: #F3ECE2; font-size: 0.8rem;
+    flex-shrink: 0;
+    border: 1px solid rgba(212, 175, 55, 0.3);
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 2rem; left: 50%;
+    transform: translateX(-50%);
+    background: var(--card-solid);
+    border: 1px solid var(--accent);
+    color: var(--fg);
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.75rem;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    z-index: 100;
+    animation: toastIn 0.3s ease;
+    font-size: 0.9rem;
+  }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translate(-50%, 20px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
+  }
+
+  /* TITLE */
+  .title-main {
+    background: linear-gradient(180deg, var(--accent-light) 0%, var(--accent) 60%, var(--accent-dark) 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 10px rgba(212, 175, 55, 0.2));
+  }
+
+  /* TIMER */
+  .timer-text {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent);
+    text-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
+    letter-spacing: 0.05em;
+  }
+
+  /* REVEAL */
+  @keyframes revealUp {
+    from { opacity: 0; transform: translateY(30px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .reveal-up { animation: revealUp 0.7s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+  .press-hint {
+    font-size: 0.7rem; color: var(--muted);
+    letter-spacing: 0.15em; text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .slide-up { animation: slideUp 0.4s ease; }
+
+  .section-label {
+    font-size: 0.7rem; letter-spacing: 0.22em;
+    text-transform: uppercase; color: var(--muted);
+    font-weight: 600;
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+  .section-label::after {
+    content: ''; flex: 1; height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+  }
+
+  .no-select { user-select: none; -webkit-user-select: none; }
+
+  .card-screen, .interval-screen, .reveal-screen {
+    min-height: 100vh; min-height: 100dvh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 2rem 1rem 3rem;
+  }
+
+  .ring-pulse { position: relative; }
+  .ring-pulse::before, .ring-pulse::after {
+    content: ''; position: absolute; inset: -16px;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    animation: ringPulse 2s ease-out infinite;
+    opacity: 0;
+  }
+  .ring-pulse::after { animation-delay: 1s; }
+  @keyframes ringPulse {
+    0% { transform: scale(0.85); opacity: 0.6; }
+    100% { transform: scale(1.35); opacity: 0; }
+  }
+
+  .card-content {
+    position: relative; z-index: 2;
+    height: 100%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+
+  @keyframes floatParticle {
+    0% { transform: translate(0, 100vh) scale(0.5); opacity: 0; }
+    10% { opacity: 0.5; }
+    90% { opacity: 0.5; }
+    100% { transform: translate(30px, -100vh) scale(1); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="bg-atmosphere"></div>
+<div class="grain"></div>
+<div id="particles" class="fixed inset-0 pointer-events-none z-0"></div>
+<div id="app" class="relative z-10"></div>
+
+<script>
+// ============== WORD DATA WITH CRYPTIC HINTS ==============
+const CATEGORIES = {
+  objects: {
+    name: 'Objects', icon: '◆',
+    hints: {
+      'Table': 'An elevated plane of utility',
+      'Chair': 'A resting frame for the weary',
+      'Lamp': 'A captured artificial sun',
+      'Clock': 'A mechanical or digital metronome for life',
+      'Mirror': 'A silent, flawless mimic',
+      'Vase': 'A fragile vessel for nature\'s cuttings',
+      'Pillow': 'A cloud for the heavy head',
+      'Blanket': 'A woven layer of warmth',
+      'Bookshelf': 'A vertical cemetery for bound stories',
+      'Painting': 'Pigment suspended in a frame',
+      'Frame': 'The boundary of a captured memory',
+      'Candle': 'A melting pillar of fire',
+      'Rug': 'A textile island for the floor',
+      'Curtain': 'A fabric barrier against the glass',
+      'Window': 'A transparent aperture to the world',
+      'Door': 'A movable barrier of entry',
+      'Key': 'The teeth that bite into security',
+      'Lock': 'A mechanical gatekeeper',
+      'Drawer': 'A retractable compartment of secrets',
+      'Cabinet': 'An enclosed repository for sundries',
+      'Shelf': 'A suspended plank of support',
+      'Sofa': 'A communal sponge for weariness',
+      'Stool': 'A minimalist pedestal',
+      'Desk': 'A platform for productivity',
+      'Wardrobe': 'A wooden cavern for textiles',
+      'Dresser': 'A stacked archive of fabric',
+      'Flashlight': 'A portable pocket sun',
+      'Telescope': 'An eye that reaches the stars',
+      'Camera': 'A box that freezes light',
+      'Calendar': 'A grid of passing epochs',
+      'Map': 'A bird\'s view on paper',
+      'Globe': 'A miniature spinning world',
+      'Novel': 'A bound journey of imagination',
+      'Notebook': 'A blank slate of potential',
+      'Scissors': 'Crossed blades of division',
+      'Umbrella': 'A portable canopy against the sky\'s tears',
+      'Suitcase': 'A box of transit',
+      'Backpack': 'A shell carried on the spine',
+      'Wallet': 'A leather pouch of identity',
+      'Glasses': 'Crutches for the eyes'
+    }
+  },
+  people: {
+    name: 'People', icon: '◈',
+    hints: {
+      'Doctor': 'A mender of the broken vessel',
+      'Teacher': 'A sculptor of young minds',
+      'Engineer': 'A solver of physical puzzles',
+      'Lawyer': 'A weaver of legal arguments',
+      'Nurse': 'A vigilant keeper of the sick',
+      'Police Officer': 'A guardian of the rules',
+      'Firefighter': 'One who battles the red beast',
+      'Chef': 'A master of fire and flavor',
+      'Waiter': 'A courier of sustenance',
+      'Pilot': 'A navigator of the skies',
+      'Astronaut': 'An explorer of the void',
+      'Farmer': 'A steward of the soil',
+      'Carpenter': 'A shaper of timber',
+      'Electrician': 'A tamer of the spark',
+      'Plumber': 'A guide for unseen rivers',
+      'Mechanic': 'A doctor for machines',
+      'Artist': 'A translator of vision to medium',
+      'Musician': 'A weaver of organized sound',
+      'Actor': 'A professional pretender',
+      'Writer': 'An architect of words',
+      'Photographer': 'A capturer of fleeting moments',
+      'Architect': 'A drawer of skylines',
+      'Scientist': 'A seeker of truth',
+      'Biologist': 'A student of life',
+      'Chemist': 'A mixer of elements',
+      'Historian': 'A cartographer of time',
+      'Accountant': 'A balancer of ledgers',
+      'Banker': 'A keeper of vaults',
+      'Detective': 'A hunter of hidden truths',
+      'Soldier': 'A pawn of the state',
+      'Librarian': 'A guardian of tomes',
+      'Barber': 'A sculptor of threads',
+      'Tailor': 'A measurer of fabric',
+      'Baker': 'A master of yeast and flour',
+      'Dentist': 'A caretaker of enamel',
+      'Surgeon': 'A precise invader of the body',
+      'Veterinarian': 'A healer of beasts',
+      'Pharmacist': 'A distributor of cures',
+      'Lifeguard': 'A sentinel of the water',
+      'Magician': 'A manipulator of reality'
+    }
+  },
+  food: {
+    name: 'Food', icon: '◉',
+    hints: {
+      'Pizza': 'A circular Italian canvas',
+      'Burger': 'A stacked beef disc',
+      'Pasta': 'A carbohydrate ribbon',
+      'Sushi': 'A raw ocean roll',
+      'Taco': 'A folded shell of sustenance',
+      'Sandwich': 'A filling trapped in carbs',
+      'Salad': 'A bowl of raw greens',
+      'Soup': 'A savory liquid bowl',
+      'Steak': 'A slab of muscle',
+      'Chicken': 'A flightless bird\'s flesh',
+      'Fish': 'An aquatic harvest',
+      'Bacon': 'Crispy strips of swine',
+      'Sausage': 'A tube of minced meat',
+      'Rice': 'Tiny white building blocks',
+      'Bread': 'A baked yeast sponge',
+      'Croissant': 'A crescent of layered butter',
+      'Pancake': 'A disc of morning batter',
+      'Cheese': 'Aged curdled milk',
+      'Egg': 'An oval of potential life',
+      'Burrito': 'A fully enclosed meal bundle',
+      'Nachos': 'Chips drowned in melted dairy',
+      'Dumpling': 'A pocket of boiled dough',
+      'Risotto': 'A stirred rice cream',
+      'Lasagna': 'Stacked sheets of Italy',
+      'Cake': 'A sponge of celebration',
+      'Brownie': 'A dense square of cacao',
+      'Cookie': 'A handheld sweet disc',
+      'Donut': 'A wheel of fried dough',
+      'Ice Cream': 'A churned frozen dairy dream',
+      'Pie': 'A crust-encased comfort',
+      'Popcorn': 'Exploded kernels',
+      'Yogurt': 'Fermented milk',
+      'Butter': 'Churned cream',
+      'Pretzel': 'A knotted baked good',
+      'Waffle': 'A honeycomb-textured breakfast'
+    }
+  },
+  animals: {
+    name: 'Animals', icon: '◐',
+    hints: {
+      'Lion': 'The crowned king of the savanna',
+      'Tiger': 'An orange phantom of the jungle',
+      'Bear': 'A furry giant of the woods',
+      'Wolf': 'A howling pack hunter',
+      'Fox': 'A sly rust-colored thief',
+      'Deer': 'A nervous leaper of the forest',
+      'Rabbit': 'A fluffy burrowing multiplier',
+      'Squirrel': 'An acorn hoarding acrobat',
+      'Monkey': 'A tail-swinging mimic',
+      'Gorilla': 'The silver-backed sage',
+      'Kangaroo': 'A pocketed pugilist',
+      'Koala': 'A slow eater of toxic leaves',
+      'Panda': 'A bear of two colors',
+      'Elephant': 'A gray giant with a nose for an arm',
+      'Giraffe': 'A skyscraper of the savanna',
+      'Zebra': 'A barcode of the plains',
+      'Horse': 'A galloping companion',
+      'Camel': 'A ship of the desert',
+      'Cow': 'A bovine milk machine',
+      'Pig': 'A curly-tailed mud lover',
+      'Dog': 'A loyal descendant of wolves',
+      'Cat': 'A self-contained indoor tiger',
+      'Eagle': 'A sharp-eyed ruler of the sky',
+      'Owl': 'A silent-winged night watcher',
+      'Parrot': 'A feathered echo',
+      'Penguin': 'A tuxedoed waddler',
+      'Turtle': 'A mobile fortress',
+      'Snake': 'A limbless crawler',
+      'Crocodile': 'A leathery river monster',
+      'Frog': 'A croaking leaper of ponds',
+      'Shark': 'A torpedo with teeth',
+      'Whale': 'A breathing submarine',
+      'Dolphin': 'A smiling sonar navigator',
+      'Octopus': 'An eight-armed ink squirter',
+      'Butterfly': 'A former caterpillar with painted wings',
+      'Bee': 'A buzzing pollen courier'
+    }
+  },
+  places: {
+    name: 'Places', icon: '▣',
+    hints: {
+      'Park': 'A planned patch of nature',
+      'Beach': 'Where the land meets the tide',
+      'Mountain': 'A stony peak reaching upward',
+      'Forest': 'A sea of leaves and bark',
+      'Desert': 'A sea of sand',
+      'Valley': 'A dip between peaks',
+      'Canyon': 'A scar carved by water',
+      'Waterfall': 'A vertical river',
+      'Lake': 'A puddle for giants',
+      'River': 'A vein of water on the earth',
+      'Ocean': 'The great saltwater expanse',
+      'Island': 'A stranded piece of earth',
+      'Bridge': 'A road over a void',
+      'Tunnel': 'A tube through the earth',
+      'Plaza': 'A concrete gathering void',
+      'Garden': 'A curated slice of nature',
+      'Mansion': 'A monument to wealth',
+      'Castle': 'A stone fortress of kings',
+      'Tower': 'A vertical needle',
+      'Cabin': 'A rustic wooden retreat',
+      'Farm': 'A plot of cultivation',
+      'Market': 'A hive of commerce',
+      'Museum': 'A mausoleum for artifacts',
+      'Library': 'An archive of silence',
+      'Theater': 'A stage for the unreal',
+      'Stadium': 'A modern colosseum',
+      'Airport': 'A hub of departure',
+      'Restaurant': 'A temple of gastronomy',
+      'Hotel': 'A temporary home for rent',
+      'Zoo': 'A prison of nature',
+      'School': 'A factory of learning',
+      'Hospital': 'A haven of healing',
+      'Church': 'A house of prayer',
+      'Temple': 'A sanctuary of the divine'
+    }
+  },
+  sports: {
+    name: 'Sports', icon: '◇',
+    hints: {
+      'Soccer': 'Foot and sphere, goal guarded',
+      'Basketball': 'Tossing an orange sphere through a ring',
+      'Baseball': 'Bat meets sphere, run the diamond',
+      'Football': 'An armored battle for an oval',
+      'Hockey': 'Sliding a disc on ice',
+      'Tennis': 'Rackets crossing a net',
+      'Volleyball': 'Spheres over a net, hands only',
+      'Golf': 'Placing a tiny ball in a far cup',
+      'Cricket': 'Willow meeting leather',
+      'Rugby': 'Unarmored battle for an oval',
+      'Swimming': 'Propelling through liquid',
+      'Surfing': 'Riding the liquid crests',
+      'Running': 'A race of pure strides',
+      'Cycling': 'Spinning wheels for distance',
+      'Skiing': 'Sliding on frozen water',
+      'Boxing': 'Padded fists to the face',
+      'Wrestling': 'A sweaty grapple',
+      'Archery': 'Feathered shafts to a bullseye',
+      'Skateboarding': 'A plank on wheels defying gravity',
+      'Gymnastics': 'Defying physics with the body',
+      'Fencing': 'Dancing with steel blades',
+      'Rowing': 'Pulling water to move',
+      'Climbing': 'Conquering vertical stone',
+      'Diving': 'Entering water gracefully',
+      'Marathon': 'A test of endless strides'
+    }
+  },
+  movies: {
+    name: 'Movies', icon: '▸',
+    hints: {
+      'Titanic': 'A romance frozen by the sea',
+      'Avatar': 'Blue skins on a distant moon',
+      'Inception': 'A heist inside the mind',
+      'Matrix': 'Digital rain and chosen ones',
+      'Gladiator': 'Are you not entertained?',
+      'Rocky': 'Stairs in Philadelphia',
+      'Jaws': 'We are going to need a bigger boat',
+      'Star Wars': 'Galactic dynasties and glowing swords',
+      'Batman': 'A bat in Gotham',
+      'Spider-Man': 'A radioactive arachnid bite',
+      'Avengers': 'Earth’s mightiest assembly',
+      'Frozen': 'A queen with an icy heart',
+      'Lion King': 'The circle of life in Africa',
+      'Aladdin': 'A thief, a genie, a carpet',
+      'Toy Story': 'Plastic toys that talk when you leave',
+      'Shrek': 'An onion of a green monster',
+      'Finding Nemo': 'A clownfish crossing the ocean',
+      'Harry Potter': 'A scarred boy in a magic school',
+      'Lord of the Rings': 'A small hobbit carrying a heavy burden',
+      'Hunger Games': 'May the odds be ever in your favor',
+      'Jurassic Park': 'Dinosaurs from mosquito DNA',
+      'Godfather': 'An offer you cannot refuse',
+      'Forrest Gump': 'Life is like a box of chocolates',
+      'Top Gun': 'Danger zone in the sky'
+    }
+  },
+  instruments: {
+    name: 'Instruments', icon: '♫',
+    hints: {
+      'Guitar': 'Six strings over a hollow body',
+      'Piano': '88 keys of black and white',
+      'Violin': 'Drawing horsehair over strings',
+      'Drums': 'Striking stretched skins',
+      'Flute': 'Breath across a silver tube',
+      'Trumpet': 'A buzzing lip into brass',
+      'Saxophone': 'A curved brass reed',
+      'Cello': 'A large wooden frame between the knees',
+      'Harp': 'Fingers on a triangular web',
+      'Banjo': 'A drum with a neck',
+      'Organ': 'Air pushed through giant pipes',
+      'Accordion': 'A breathing box of keys',
+      'Harmonica': 'A pocket reed blown by mouth',
+      'Clarinet': 'A black wood tube with a reed',
+      'Trombone': 'A brass instrument with a moving slide',
+      'Xylophone': 'Striking wooden bars',
+      'Bagpipes': 'An air bag with drones',
+      'Oboe': 'A double reed in a cone',
+      'Tuba': 'A massive brass coil',
+      'Mandolin': 'A teardrop with paired strings',
+      'Synthesizer': 'Waves sculpted by electricity'
+    }
+  },
+  nature: {
+    name: 'Nature', icon: '✿',
+    hints: {
+      'Tree': 'A wooden pillar holding leaves',
+      'Flower': 'A colorful beacon for bees',
+      'Grass': 'A green carpet of blades',
+      'Leaf': 'A solar panel for a plant',
+      'Mushroom': 'An umbrella of the forest',
+      'Cloud': 'Condensed vapor floating above',
+      'Rain': 'Tears of the sky',
+      'Snow': 'Crystalline flakes falling',
+      'Ice': 'Solid, cold water',
+      'Fog': 'A mist that obscures the ground',
+      'Storm': 'A violent clash of weather',
+      'Lightning': 'A jagged electric vein',
+      'Rainbow': 'A spectrum after the rain',
+      'Sunset': 'The golden hour of dusk',
+      'Moon': 'A glowing pearl in the night',
+      'Star': 'A distant nuclear furnace',
+      'Rock': 'A hard fragment of earth',
+      'Sand': 'Tiny stones worn by time',
+      'River': 'A vein moving to the ocean',
+      'Mountain': 'A stone giant rising',
+      'Forest': 'A dark gathering of trunks',
+      'Ocean': 'A vast blue desert of water',
+      'Volcano': 'A mountain with a fiery core'
+    }
+  },
+  vehicles: {
+    name: 'Vehicles', icon: '▶',
+    hints: {
+      'Car': 'A personal metal chariot',
+      'Truck': 'A hauling box on wheels',
+      'Bus': 'A communal land cruiser',
+      'Motorcycle': 'A loud two-wheeled rocket',
+      'Bicycle': 'A silent two-wheeled spinner',
+      'Train': 'A metal snake on rails',
+      'Airplane': 'A metal bird in the sky',
+      'Helicopter': 'Spinning blades above',
+      'Boat': 'A floating hull',
+      'Ship': 'A floating city on water',
+      'Submarine': 'A tube exploring the deep',
+      'Sailboat': 'Pushed by canvas on water',
+      'Rocket': 'A tower of fire and steel',
+      'Scooter': 'A tiny board with a motor',
+      'Tractor': 'A giant-wheeled farm hand',
+      'Ambulance': 'A siren of urgency',
+      'Fire Truck': 'A red hose carrier',
+      'Taxi': 'A hired city wanderer',
+      'Van': 'A boxy transporter',
+      'Yacht': 'A floating mansion'
+    }
+  },
+  technology: {
+    name: 'Technology', icon: '⌬',
+    hints: {
+      'Computer': 'A silicon brain on a desk',
+      'Laptop': 'A folding digital workspace',
+      'Tablet': 'A glass slate of touch',
+      'Smartphone': 'A pocket window to the world',
+      'Keyboard': 'A grid of clicking letters',
+      'Mouse': 'A hand navigator with a tail',
+      'Monitor': 'A glowing rectangle of light',
+      'Camera': 'A lens capturing photons',
+      'Printer': 'A machine bleeding ink on paper',
+      'Headphones': 'Personal speakers for ears',
+      'Microphone': 'A sensor for vibrations',
+      'Speaker': 'A cone pushing air',
+      'Router': 'An invisible signal broadcaster',
+      'Drone': 'A buzzing eye in the sky',
+      'Robot': 'A mechanical mimic of life',
+      'Television': 'A moving picture box',
+      'Radio': 'A catcher of invisible waves',
+      'Projector': 'Throwing light on a wall',
+      'Scanner': 'An eye for flat paper',
+      'Console': 'A box of digital worlds'
+    }
+  },
+  clothing: {
+    name: 'Clothing', icon: '◊',
+    hints: {
+      'Shirt': 'A fabric shell for the torso',
+      'Pants': 'Tubes of fabric for limbs',
+      'Dress': 'A single garment of flow',
+      'Jacket': 'An insulated outer shell',
+      'Shoes': 'Protection for the soles',
+      'Socks': 'Fabric cocoons for toes',
+      'Hat': 'A lid for the crown',
+      'Scarf': 'A long coil of warmth for the neck',
+      'Gloves': 'Fingered pockets of fabric',
+      'Tie': 'A silk noose of fashion',
+      'Belt': 'A leather loop of security',
+      'Sweater': 'A woven layer of warmth',
+      'Skirt': 'A cylinder of hanging fabric',
+      'Shorts': 'Truncated leg tubes',
+      'Boots': 'Armored shoes for the elements',
+      'Coat': 'A heavy shield against cold',
+      'Vest': 'A sleeveless core warmer',
+      'Jeans': 'Riveted denim leg tubes',
+      'Hoodie': 'A sweatshirt with a head pocket',
+      'Blouse': 'A fluid top of elegance'
+    }
+  }
+};
+
+// ============== STATE ==============
+const state = {
+  screen: 'lobby',
+  players: [],
+  selectedCategories: new Set(['objects','people','food','animals']),
+  imposterCount: 1,
+  hintEnabled: false,
+  word: null,
+  wordCategory: null,
+  hint: null,
+  imposterIds: new Set(),
+  currentPlayerIndex: 0,
+  cardFlipped: false,
+  newPlayerName: '',
+  gameStartTime: null
+};
+let nextPlayerId = 1;
+let timerInterval = null;
+
+const app = () => document.getElementById('app');
+
+// ============== HELPERS ==============
+function showToast(msg) {
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => { t.remove(); }, 2200);
+}
+
+function pickRandomWord() {
+  const cats = Array.from(state.selectedCategories);
+  const category = cats[Math.floor(Math.random() * cats.length)];
+  const words = Object.keys(CATEGORIES[category].hints);
+  const word = words[Math.floor(Math.random() * words.length)];
+  const hint = CATEGORIES[category].hints[word];
+  return { word, category, hint };
+}
+
+function pickImposters() {
+  const ids = state.players.map(p => p.id);
+  const count = Math.min(state.imposterCount, ids.length - 2);
+  const shuffled = [...ids].sort(() => Math.random() - 0.5);
+  return new Set(shuffled.slice(0, count));
+}
+
+function maxImposters() {
+  return Math.max(1, state.players.length - 2);
+}
+
+// ============== ACTIONS ==============
+function addPlayer() {
+  const name = state.newPlayerName.trim();
+  if (!name) { showToast('Enter a name first'); return; }
+  if (state.players.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+    showToast('Name already taken'); return;
+  }
+  state.players.push({ id: nextPlayerId++, name });
+  state.newPlayerName = '';
+  if (state.imposterCount > maxImposters()) {
+    state.imposterCount = maxImposters();
+  }
+  render();
+  setTimeout(() => {
+    const inp = document.getElementById('playerNameInput');
+    if (inp) inp.focus();
+  }, 10);
+}
+
+function removePlayer(id) {
+  state.players = state.players.filter(p => p.id !== id);
+  if (state.imposterCount > maxImposters()) {
+    state.imposterCount = Math.max(1, maxImposters());
+  }
+  render();
+}
+
+function toggleCategory(key) {
+  if (state.selectedCategories.has(key)) {
+    if (state.selectedCategories.size > 1) {
+      state.selectedCategories.delete(key);
+    } else {
+      showToast('Select at least one category');
+      return;
+    }
+  } else {
+    state.selectedCategories.add(key);
+  }
+  render();
+}
+
+function changeImposterCount(delta) {
+  const newCount = state.imposterCount + delta;
+  if (newCount < 1 || newCount > maxImposters()) return;
+  state.imposterCount = newCount;
+  render();
+}
+
+function toggleHint() {
+  state.hintEnabled = !state.hintEnabled;
+  render();
+}
+
+function startGame() {
+  if (state.players.length < 3) { showToast('Need at least 3 players'); return; }
+  if (state.selectedCategories.size === 0) { showToast('Select at least one category'); return; }
+  const { word, category, hint } = pickRandomWord();
+  state.word = word;
+  state.wordCategory = category;
+  state.hint = hint;
+  state.imposterIds = pickImposters();
+  state.currentPlayerIndex = 0;
+  state.cardFlipped = false;
+  state.screen = 'card';
+  render();
+}
+
+function nextPlayer() {
+  state.currentPlayerIndex++;
+  state.cardFlipped = false;
+  if (state.currentPlayerIndex >= state.players.length) {
+    startDiscussion();
+  } else {
+    state.screen = 'interval';
+    render();
+  }
+}
+
+function continueFromInterval() {
+  state.screen = 'card';
+  state.cardFlipped = false;
+  render();
+}
+
+function startDiscussion() {
+  state.screen = 'gameStarted';
+  state.gameStartTime = Date.now();
+  render();
+  timerInterval = setInterval(updateTimer, 1000);
+}
+
+function updateTimer() {
+  const elapsed = Math.floor((Date.now() - state.gameStartTime) / 1000);
+  const mins = Math.floor(elapsed / 60).toString().padStart(2, '0');
+  const secs = (elapsed % 60).toString().padStart(2, '0');
+  const timerEl = document.getElementById('timer');
+  if (timerEl) timerEl.textContent = `${mins}:${secs}`;
+}
+
+function revealImposter() {
+  clearInterval(timerInterval);
+  state.screen = 'reveal';
+  render();
+}
+
+function backToLobby() {
+  clearInterval(timerInterval);
+  state.screen = 'lobby';
+  state.word = null;
+  state.wordCategory = null;
+  state.hint = null;
+  state.imposterIds = new Set();
+  state.currentPlayerIndex = 0;
+  state.cardFlipped = false;
+  state.gameStartTime = null;
+  render();
+}
+
+// ============== CARD INTERACTION ==============
+let cardPressHandler = null;
+let cardReleaseHandler = null;
+
+function attachCardListeners() {
+  const card = document.getElementById('card');
+  if (!card) return;
+
+  let isPressed = false;
+
+  if (cardPressHandler) {
+    card.removeEventListener('mousedown', cardPressHandler);
+    card.removeEventListener('touchstart', cardPressHandler);
+  }
+  if (cardReleaseHandler) {
+    document.removeEventListener('mouseup', cardReleaseHandler);
+    document.removeEventListener('touchend', cardReleaseHandler);
+    document.removeEventListener('touchcancel', cardReleaseHandler);
+  }
+
+  cardPressHandler = (e) => {
+    if (isPressed) return;
+    if (e.cancelable) e.preventDefault();
+    isPressed = true;
+    card.classList.add('flipped');
+  };
+
+  cardReleaseHandler = () => {
+    if (!isPressed) return;
+    isPressed = false;
+    card.classList.remove('flipped');
+  };
+
+  card.addEventListener('mousedown', cardPressHandler);
+  card.addEventListener('touchstart', cardPressHandler, { passive: false });
+  document.addEventListener('mouseup', cardReleaseHandler);
+  document.addEventListener('touchend', cardReleaseHandler);
+  document.addEventListener('touchcancel', cardReleaseHandler);
+}
+
+// ============== RENDER ==============
+function render() {
+  if (state.screen === 'lobby') renderLobby();
+  else if (state.screen === 'card') renderCard();
+  else if (state.screen === 'interval') renderInterval();
+  else if (state.screen === 'gameStarted') renderGameStarted();
+  else if (state.screen === 'reveal') renderReveal();
+}
+
+function renderLobby() {
+  const catEntries = Object.entries(CATEGORIES);
+  app().innerHTML = `
+    <div class="max-w-2xl mx-auto px-4 py-8 sm:py-12 screen-enter">
+      <header class="text-center mb-12">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--border)] mb-6" style="background: rgba(0,0,0,0.3); backdrop-filter: blur(10px);">
+          <span class="w-2 h-2 rounded-full bg-[var(--accent)] pulse-glow"></span>
+          <span class="font-mono text-[10px] tracking-[0.25em] text-[var(--muted)] uppercase">Local Multiplayer</span>
+        </div>
+        <h1 class="font-display title-main text-5xl sm:text-6xl md:text-7xl leading-[0.95] mb-3">WHO IS<br>IMPOSTER</h1>
+        <p class="text-[var(--muted)] text-sm sm:text-base max-w-md mx-auto">Pass the device around. Hold the card. Find the liar among you.</p>
+      </header>
+
+      <section class="mb-10">
+        <div class="section-label mb-4">
+          <span>Players</span>
+          <span class="font-mono text-[var(--accent)]">${state.players.length}</span>
+        </div>
+        <div class="flex gap-2 mb-3">
+          <input
+            id="playerNameInput"
+            class="input flex-1"
+            placeholder="Enter player name..."
+            value="${escapeHtml(state.newPlayerName)}"
+            oninput="state.newPlayerName = this.value;"
+            onkeydown="if(event.key==='Enter'){event.preventDefault();addPlayer();}"
+            maxlength="20"
+          />
+          <button class="btn-primary px-5 py-3 rounded-xl text-sm" onclick="addPlayer()">Add</button>
+        </div>
+        <div class="space-y-2 ${state.players.length === 0 ? 'hidden' : ''}">
+          ${state.players.map((p, i) => `
+            <div class="player-row slide-up" style="animation-delay:${i * 30}ms">
+              <div class="player-avatar">${initials(p.name)}</div>
+              <div class="flex-1 min-w-0">
+                <div class="font-medium truncate text-[var(--fg)]">${escapeHtml(p.name)}</div>
+              </div>
+              <button class="text-[var(--muted)] hover:text-[var(--accent)] transition-colors p-2" onclick="removePlayer(${p.id})" aria-label="Remove player">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+          `).join('')}
+        </div>
+        ${state.players.length === 0 ? `
+          <div class="text-center py-8 text-[var(--muted)] text-sm border border-dashed border-[var(--border)] rounded-xl">
+            Add at least 3 players to begin
+          </div>
+        ` : ''}
+        ${state.players.length < 3 ? `
+          <div class="mt-3 text-xs text-[var(--accent)] font-mono">Need ${3 - state.players.length} more player${3 - state.players.length === 1 ? '' : 's'} to start</div>
+        ` : ''}
+      </section>
+
+      <section class="mb-10">
+        <div class="section-label mb-4">
+          <span>Word Categories</span>
+          <span class="font-mono text-[var(--accent)]">${state.selectedCategories.size}/${catEntries.length}</span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          ${catEntries.map(([key, cat]) => `
+            <button class="chip ${state.selectedCategories.has(key) ? 'active' : ''}" onclick="toggleCategory('${key}')">
+              <span>${cat.icon}</span>
+              <span>${cat.name}</span>
+              <span class="font-mono text-[10px] opacity-60">${Object.keys(cat.hints).length}</span>
+            </button>
+          `).join('')}
+        </div>
+      </section>
+
+      <section class="mb-10">
+        <div class="section-label mb-4">
+          <span>Imposters</span>
+        </div>
+        <div class="flex items-center justify-between rounded-xl p-4" style="background: rgba(0,0,0,0.3); border: 1px solid var(--border); backdrop-filter: blur(10px);">
+          <div>
+            <div class="font-medium text-[var(--fg)]">Number of Imposters</div>
+            <div class="text-xs text-[var(--muted)] mt-0.5">Max ${maxImposters()} (players − 2)</div>
+          </div>
+          <div class="flex items-center gap-3">
+            <button class="stepper-btn" onclick="changeImposterCount(-1)" ${state.imposterCount <= 1 ? 'disabled' : ''}>−</button>
+            <div class="font-display text-3xl text-[var(--accent)] w-12 text-center">${state.imposterCount}</div>
+            <button class="stepper-btn" onclick="changeImposterCount(1)" ${state.imposterCount >= maxImposters() ? 'disabled' : ''}>+</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="mb-12">
+        <div class="section-label mb-4">
+          <span>Imposter Hint</span>
+        </div>
+        <div class="flex items-center justify-between rounded-xl p-4" style="background: rgba(0,0,0,0.3); border: 1px solid var(--border); backdrop-filter: blur(10px);">
+          <div class="flex-1">
+            <div class="font-medium text-[var(--fg)]">Give imposter a hint</div>
+            <div class="text-xs text-[var(--muted)] mt-0.5">Shows a cryptic clue related to the word</div>
+          </div>
+          <div class="toggle ${state.hintEnabled ? 'on' : ''}" onclick="toggleHint()" role="switch" aria-checked="${state.hintEnabled}"></div>
+        </div>
+      </section>
+
+      <button class="btn-primary w-full py-4 rounded-xl text-lg pulse-glow" onclick="startGame()" ${state.players.length < 3 ? 'disabled' : ''}>
+        Start Game
+      </button>
+
+      <footer class="mt-12 text-center text-xs text-[var(--muted)] font-mono tracking-wider">
+        <span class="opacity-60">— A GAME OF DECEPTION —</span>
+      </footer>
+    </div>
+  `;
+}
+
+function renderCard() {
+  const player = state.players[state.currentPlayerIndex];
+  const isImposter = state.imposterIds.has(player.id);
+  const isLast = state.currentPlayerIndex === state.players.length - 1;
+
+  app().innerHTML = `
+    <div class="card-screen screen-enter">
+      <div class="text-center mb-5">
+        <div class="font-mono text-[10px] tracking-[0.25em] text-[var(--muted)] uppercase">
+          Player ${state.currentPlayerIndex + 1} of ${state.players.length}
+        </div>
+      </div>
+
+      <div class="card-scene no-select" id="cardScene">
+        <div class="card-3d" id="card">
+          <!-- PREMIUM BACK -->
+          <div class="card-face face-back card-back-design">
+            <div class="card-back-emblem">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="rgba(212, 175, 55, 0.8)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+              </svg>
+              <div class="font-display text-xs tracking-[0.3em] text-[var(--accent)] opacity-80 mt-1">SECRET</div>
+              <div class="font-display text-2xl text-[var(--accent-light)] tracking-wide mt-3 break-words px-2">
+                ${escapeHtml(player.name)}
+              </div>
+            </div>
+          </div>
+          <!-- FRONT -->
+          <div class="card-face face-front ${isImposter ? 'card-front-imposter' : 'card-front-normal'}">
+            <div class="card-content">
+              ${isImposter ? `
+                <div class="font-display text-2xl sm:text-3xl text-white leading-tight tracking-wide px-2">
+                  YOU ARE<br>THE IMPOSTER
+                </div>
+                ${state.hintEnabled ? `
+                  <div class="w-10 h-px bg-white/30 mt-5 mb-4"></div>
+                  <div class="text-xs text-white/80 leading-relaxed max-w-[14rem] px-2">
+                    ${escapeHtml(state.hint)}
+                  </div>
+                ` : ''}
+              ` : `
+                <div class="w-10 h-px bg-[var(--accent)] opacity-50 mb-5"></div>
+                <div class="font-display text-3xl sm:text-4xl text-[var(--fg)] break-words px-2 leading-tight">
+                  ${escapeHtml(state.word)}
+                </div>
+                <div class="w-10 h-px bg-[var(--accent)] opacity-50 mt-5"></div>
+              `}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-8 flex flex-col items-center gap-3">
+        <button class="btn-primary px-8 py-3.5 rounded-xl text-sm" onclick="nextPlayer()">
+          ${isLast ? 'Start Game' : 'Next Player →'}
+        </button>
+        <div class="press-hint breathe">Hold card to reveal</div>
+      </div>
+    </div>
+  `;
+
+  attachCardListeners();
+}
+
+function renderInterval() {
+  const next = state.players[state.currentPlayerIndex];
+  app().innerHTML = `
+    <div class="interval-screen screen-enter no-select" id="intervalScreen">
+      <div class="font-mono text-[10px] tracking-[0.3em] text-[var(--muted)] uppercase mb-8">
+        Pass the device
+      </div>
+      <div class="ring-pulse mb-8">
+        <div class="w-24 h-24 rounded-full flex items-center justify-center font-display text-3xl text-white pulse-glow" style="background: linear-gradient(135deg, var(--accent-2), var(--accent-2-dark)); border: 1px solid var(--border);">
+          ${initials(next.name)}
+        </div>
+      </div>
+      <div class="font-mono text-xs tracking-[0.25em] text-[var(--accent)] uppercase mb-2">Interval for</div>
+      <h2 class="font-display text-4xl sm:text-5xl title-main mb-8 break-words px-4">${escapeHtml(next.name)}</h2>
+      <div class="text-[var(--muted)] text-sm mb-10 max-w-xs text-center">
+        Make sure no one else can see the screen.
+      </div>
+      <div class="breathe font-mono text-xs tracking-[0.3em] text-[var(--accent)] uppercase">Tap to Continue</div>
+    </div>
+  `;
+  document.getElementById('intervalScreen').addEventListener('click', continueFromInterval);
+}
+
+function renderGameStarted() {
+  app().innerHTML = `
+    <div class="reveal-screen screen-enter">
+      <div class="font-mono text-[10px] tracking-[0.3em] text-[var(--accent)] uppercase mb-4 breathe">
+        ◆ Discussion Active ◆
+      </div>
+      <h1 class="font-display text-5xl sm:text-6xl title-main mb-3">FIND THE<br>IMPOSTER</h1>
+      <div class="w-16 h-px bg-[var(--accent)] mb-8"></div>
+      
+      <div class="mb-12 text-center">
+        <div class="font-mono text-xs tracking-[0.25em] text-[var(--muted)] uppercase mb-3">Elapsed Time</div>
+        <div id="timer" class="timer-text text-6xl sm:text-7xl font-bold">00:00</div>
+      </div>
+      
+      <button class="btn-primary px-10 py-4 rounded-xl text-base pulse-glow" onclick="revealImposter()">
+        Reveal Imposter &amp; Word
+      </button>
+    </div>
+  `;
+}
+
+function renderReveal() {
+  const imposters = state.players.filter(p => state.imposterIds.has(p.id));
+  app().innerHTML = `
+    <div class="reveal-screen screen-enter">
+      <div class="font-mono text-[10px] tracking-[0.3em] text-[var(--muted)] uppercase mb-6">The Truth Revealed</div>
+
+      <div class="reveal-up mb-8">
+        <div class="font-mono text-xs tracking-[0.25em] text-[var(--accent)] uppercase mb-3">The Word Was</div>
+        <div class="font-display text-4xl sm:text-5xl text-[var(--fg)] mb-2 break-words px-4">${escapeHtml(state.word)}</div>
+      </div>
+
+      <div class="w-16 h-px bg-[var(--accent)] mb-8"></div>
+
+      <div class="reveal-up mb-10" style="animation-delay:0.3s">
+        <div class="font-mono text-xs tracking-[0.25em] text-[var(--accent-2)] uppercase mb-4">
+          ${imposters.length === 1 ? 'The Imposter Was' : 'The Imposters Were'}
+        </div>
+        <div class="flex flex-wrap gap-3 justify-center max-w-md">
+          ${imposters.map(imp => `
+            <div class="flex items-center gap-3 border border-[var(--accent-2)] rounded-xl px-4 py-3" style="background: linear-gradient(135deg, rgba(155,28,49,0.15), transparent);">
+              <div class="w-10 h-10 rounded-full flex items-center justify-center font-display text-white" style="background: linear-gradient(135deg, var(--accent-2), var(--accent-2-dark));">
+                ${initials(imp.name)}
+              </div>
+              <div class="font-display text-2xl text-[var(--fg)]">${escapeHtml(imp.name)}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <button class="btn-ghost px-8 py-3 rounded-xl text-sm font-medium tracking-wider uppercase" onclick="backToLobby()">
+        ← Back to Lobby
+      </button>
+    </div>
+  `;
+}
+
+// ============== UTILITIES ==============
+function escapeHtml(str) {
+  if (str == null) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+function initials(name) {
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+// ============== PARTICLES ==============
+function createParticles() {
+  const container = document.getElementById('particles');
+  const count = 14;
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.top = Math.random() * 100 + '%';
+    const duration = 18 + Math.random() * 22;
+    const delay = Math.random() * 20;
+    p.style.animation = `floatParticle ${duration}s ${delay}s infinite linear`;
+    p.style.opacity = (0.2 + Math.random() * 0.3).toString();
+    container.appendChild(p);
+  }
+}
+
+// ============== INIT ==============
+function init() {
+  state.players = [
+    { id: nextPlayerId++, name: 'Alex' },
+    { id: nextPlayerId++, name: 'Sam' },
+    { id: nextPlayerId++, name: 'Jordan' }
+  ];
+  createParticles();
+  render();
+}
+
+window.addPlayer = addPlayer;
+window.removePlayer = removePlayer;
+window.toggleCategory = toggleCategory;
+window.changeImposterCount = changeImposterCount;
+window.toggleHint = toggleHint;
+window.startGame = startGame;
+window.nextPlayer = nextPlayer;
+window.continueFromInterval = continueFromInterval;
+window.revealImposter = revealImposter;
+window.backToLobby = backToLobby;
+window.state = state;
+
+init();
+</script>
+</body>
+</html>
